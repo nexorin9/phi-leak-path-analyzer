@@ -1,0 +1,1058 @@
+# Large-scale PHI topology configuration (100+ nodes)
+# Used for performance testing and optimization validation
+
+nodes:
+  # Source databases (PHI-containing)
+  - id: db_his_01
+    name: HIS主数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["admin", "his_service"]
+
+  - id: db_lis_01
+    name: LIS数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["lis_service"]
+
+  - id: db_pacs_01
+    name: PACS数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["pacs_service"]
+
+  - id: db_emr_01
+    name: 电子病历数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["emr_service"]
+
+  - id: db_pharmacy_01
+    name: 药房数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["pharmacy_service"]
+
+  - id: db_nursing_01
+    name: 护理数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["nursing_service"]
+
+  - id: db_billing_01
+    name: 计费数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["billing_service"]
+
+  - id: db_registry_01
+    name: 挂号数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["registry_service"]
+
+  # File shares
+  - id: fs_share_01
+    name: 通用文件共享
+    type: file_share
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["domain_users"]
+
+  - id: fs_share_02
+    name: 病案室共享
+    type: file_share
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["medical_records_team"]
+
+  - id: fs_share_03
+    name: 检验结果共享
+    type: file_share
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["lab_staff"]
+
+  - id: fs_share_04
+    name: 影像归档共享
+    type: file_share
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["radiology_team"]
+
+  # API endpoints
+  - id: api_emr_01
+    name: 电子病历API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["emr_client"]
+
+  - id: api_lis_01
+    name: 检验系统API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["lis_client"]
+
+  - id: api_pacs_01
+    name: 影像系统API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["pacs_client"]
+
+  - id: api_pharmacy_01
+    name: 药房API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["pharmacy_client"]
+
+  - id: api_billing_01
+    name: 计费API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["billing_client"]
+
+  - id: api_registry_01
+    name: 挂号API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["registry_client"]
+
+  # Mail servers
+  - id: mail_int_01
+    name: 内部邮件服务器
+    type: mail_server
+    containsPHI: false
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["staff"]
+
+  - id: mail_ext_01
+    name: 外部邮件网关
+    type: mail_server
+    containsPHI: false
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  # Print servers
+  - id: print_srv_01
+    name: 打印服务集群
+    type: print_server
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["print_operators"]
+
+  - id: print_srv_02
+    name: 自助打印终端
+    type: print_server
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  # Export points (external)
+  - id: export_ftp_01
+    name: FTP导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_usb_01
+    name: USB拷贝点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_usb_02
+    name: USB拷贝点2
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_print_01
+    name: 打印导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_email_01
+    name: 邮件导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_api_01
+    name: 外部API导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_s3_01
+    name: 云存储导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_cd_01
+    name: 光盘刻录点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  # Intermediate processing nodes
+  - id: proc_emr_01
+    name: EMR处理器
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["emr_service"]
+
+  - id: proc_emr_02
+    name: EMR处理器2
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["emr_service"]
+
+  - id: proc_lis_01
+    name: LIS处理器
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["lis_service"]
+
+  - id: proc_pacs_01
+    name: PACS处理器
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["pacs_service"]
+
+  - id: proc_billing_01
+    name: 计费处理器
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["billing_service"]
+
+  # Cache nodes
+  - id: cache_redis_01
+    name: Redis缓存
+    type: cache
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["app_services"]
+
+  - id: cache_redis_02
+    name: Redis缓存2
+    type: cache
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["app_services"]
+
+  - id: cache_mem_01
+    name: 内存缓存
+    type: cache
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["app_services"]
+
+  # Backup systems
+  - id: backup_tape_01
+    name: 磁带备份系统
+    type: backup
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["backup_admin"]
+
+  - id: backup_disk_01
+    name: 磁盘备份系统
+    type: backup
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["backup_admin"]
+
+  - id: backup_cloud_01
+    name: 云备份服务
+    type: backup
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  # Middleware
+  - id: middleware_esb_01
+    name: ESB集成平台
+    type: middleware
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["esb_service"]
+
+  - id: middleware_queue_01
+    name: 消息队列
+    type: middleware
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["queue_service"]
+
+  - id: middleware_queue_02
+    name: 消息队列2
+    type: middleware
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["queue_service"]
+
+  # Additional PHI sources
+  - id: db_outpatient_01
+    name: 门诊数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["outpatient_service"]
+
+  - id: db_inpatient_01
+    name: 住院数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["inpatient_service"]
+
+  - id: db_emergency_01
+    name: 急诊数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["emergency_service"]
+
+  - id: db_surgery_01
+    name: 手术数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["surgery_service"]
+
+  - id: db_icu_01
+    name: ICU数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["icu_service"]
+
+  - id: db_laboratory_01
+    name: 实验室数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["laboratory_service"]
+
+  - id: db_bloodbank_01
+    name: 血库数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["bloodbank_service"]
+
+  - id: db_operating_01
+    name: 手术麻醉数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["anesthesia_service"]
+
+  # Regional health nodes
+  - id: regional_platform_01
+    name: 区域健康信息平台
+    type: api_endpoint
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: regional_his_01
+    name: 区域HIS数据交换
+    type: api_endpoint
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: insurance_api_01
+    name: 医保接口
+    type: api_endpoint
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: pharmacy_wh_01
+    name: 医药物流接口
+    type: api_endpoint
+    containsPHI: false
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  # More intermediate nodes for complex paths
+  - id: analytics_01
+    name: 数据分析平台
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["analytics_team"]
+
+  - id: analytics_02
+    name: 数据分析平台2
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["analytics_team"]
+
+  - id: bi_reporting_01
+    name: BI报表系统
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["bi_team"]
+
+  - id: cdss_01
+    name: 临床决策支持系统
+    type: processing
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["cdss_service"]
+
+  # Audit and compliance nodes
+  - id: audit_log_01
+    name: 审计日志系统
+    type: processing
+    containsPHI: false
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["audit_team"]
+
+  - id: compliance_01
+    name: 合规监控系统
+    type: processing
+    containsPHI: false
+    isExternal: false
+    deidentificationRules: []
+    accessControl: ["compliance_team"]
+
+  # More export points
+  - id: export_web_01
+    name: Web服务导出
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_mobile_01
+    name: 移动端导出
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_thirdparty_01
+    name: 第三方接口导出
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export_research_01
+    name: 科研数据导出
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+edges:
+  # Database -> File Share
+  - id: e_db_his_fs1
+    sourceId: db_his_01
+    targetId: fs_share_01
+    method: backup
+    requiresAuth: true
+
+  - id: e_db_lis_fs3
+    sourceId: db_lis_01
+    targetId: fs_share_03
+    method: export
+    requiresAuth: true
+
+  - id: e_db_pacs_fs4
+    sourceId: db_pacs_01
+    targetId: fs_share_04
+    method: export
+    requiresAuth: true
+
+  - id: e_db_emr_proc1
+    sourceId: db_emr_01
+    targetId: proc_emr_01
+    method: query
+    requiresAuth: true
+
+  - id: e_db_pharmacy_proc4
+    sourceId: db_pharmacy_01
+    targetId: proc_pharmacy_01
+    method: query
+    requiresAuth: true
+
+  # File Share -> API
+  - id: e_fs1_api1
+    sourceId: fs_share_01
+    targetId: api_emr_01
+    method: file_copy
+    requiresAuth: true
+
+  - id: e_fs3_api2
+    sourceId: fs_share_03
+    targetId: api_lis_01
+    method: file_copy
+    requiresAuth: true
+
+  - id: e_fs4_api3
+    sourceId: fs_share_04
+    targetId: api_pacs_01
+    method: file_copy
+    requiresAuth: true
+
+  # API -> Processing
+  - id: e_api1_proc1
+    sourceId: api_emr_01
+    targetId: proc_emr_01
+    method: api_call
+    requiresAuth: true
+
+  - id: e_api2_proc3
+    sourceId: api_lis_01
+    targetId: proc_lis_01
+    method: api_call
+    requiresAuth: true
+
+  - id: e_api3_proc4
+    sourceId: api_pacs_01
+    targetId: proc_pacs_01
+    method: api_call
+    requiresAuth: true
+
+  # Processing -> Cache
+  - id: e_proc1_cache1
+    sourceId: proc_emr_01
+    targetId: cache_redis_01
+    method: write
+    requiresAuth: true
+
+  - id: e_proc3_cache1
+    sourceId: proc_lis_01
+    targetId: cache_redis_01
+    method: write
+    requiresAuth: true
+
+  # Processing -> Middleware
+  - id: e_proc1_esb1
+    sourceId: proc_emr_01
+    targetId: middleware_esb_01
+    method: publish
+    requiresAuth: true
+
+  - id: e_proc4_esb1
+    sourceId: proc_pacs_01
+    targetId: middleware_esb_01
+    method: publish
+    requiresAuth: true
+
+  - id: e_proc5_esb1
+    sourceId: proc_billing_01
+    targetId: middleware_esb_01
+    method: publish
+    requiresAuth: true
+
+  # Middleware -> API
+  - id: e_esb1_api1
+    sourceId: middleware_esb_01
+    targetId: api_emr_01
+    method: route
+    requiresAuth: true
+
+  - id: e_esb1_api2
+    sourceId: middleware_esb_01
+    targetId: api_lis_01
+    method: route
+    requiresAuth: true
+
+  - id: e_esb1_api3
+    sourceId: middleware_esb_01
+    targetId: api_pacs_01
+    method: route
+    requiresAuth: true
+
+  # Middleware -> Queue
+  - id: e_esb1_queue1
+    sourceId: middleware_esb_01
+    targetId: middleware_queue_01
+    method: publish
+    requiresAuth: true
+
+  - id: e_queue1_queue2
+    sourceId: middleware_queue_01
+    targetId: middleware_queue_02
+    method: route
+    requiresAuth: true
+
+  # Queue -> Analytics
+  - id: e_queue1_analytics1
+    sourceId: middleware_queue_01
+    targetId: analytics_01
+    method: consume
+    requiresAuth: true
+
+  - id: e_queue2_analytics1
+    sourceId: middleware_queue_02
+    targetId: analytics_01
+    method: consume
+    requiresAuth: true
+
+  # Analytics -> BI
+  - id: e_analytics1_bi1
+    sourceId: analytics_01
+    targetId: bi_reporting_01
+    method: push
+    requiresAuth: true
+
+  - id: e_analytics2_bi1
+    sourceId: analytics_02
+    targetId: bi_reporting_01
+    method: push
+    requiresAuth: true
+
+  # BI -> Export
+  - id: e_bi1_export6
+    sourceId: bi_reporting_01
+    targetId: export_s3_01
+    method: upload
+    requiresAuth: false
+
+  - id: e_bi1_export9
+    sourceId: bi_reporting_01
+    targetId: export_research_01
+    method: export
+    requiresAuth: false
+
+  # API -> Export
+  - id: e_api1_export6
+    sourceId: api_emr_01
+    targetId: export_api_01
+    method: api_call
+    requiresAuth: false
+
+  - id: e_api2_export1
+    sourceId: api_lis_01
+    targetId: export_ftp_01
+    method: ftp
+    requiresAuth: false
+
+  - id: e_api3_export1
+    sourceId: api_pacs_01
+    targetId: export_ftp_01
+    method: ftp
+    requiresAuth: false
+
+  # Cache -> Processing
+  - id: e_cache1_proc2
+    sourceId: cache_redis_01
+    targetId: proc_emr_02
+    method: read
+    requiresAuth: true
+
+  # Processing -> Backup
+  - id: e_proc1_backup1
+    sourceId: proc_emr_01
+    targetId: backup_disk_01
+    method: backup
+    requiresAuth: true
+
+  - id: e_proc1_backup2
+    sourceId: proc_emr_01
+    targetId: backup_cloud_01
+    method: backup
+    requiresAuth: false
+
+  # Backup -> Export
+  - id: e_backup2_export7
+    sourceId: backup_cloud_01
+    targetId: export_cd_01
+    method: burn
+    requiresAuth: false
+
+  # Print server paths
+  - id: e_proc1_print1
+    sourceId: proc_emr_01
+    targetId: print_srv_01
+    method: print
+    requiresAuth: true
+
+  - id: e_print1_export4
+    sourceId: print_srv_01
+    targetId: export_print_01
+    method: output
+    requiresAuth: false
+
+  - id: e_print1_print2
+    sourceId: print_srv_01
+    targetId: print_srv_02
+    method: forward
+    requiresAuth: false
+
+  # Mail paths
+  - id: e_proc1_mail1
+    sourceId: proc_emr_01
+    targetId: mail_int_01
+    method: send
+    requiresAuth: true
+
+  - id: e_mail1_mail2
+    sourceId: mail_int_01
+    targetId: mail_ext_01
+    method: forward
+    requiresAuth: false
+
+  - id: e_mail2_export5
+    sourceId: mail_ext_01
+    targetId: export_email_01
+    method: send
+    requiresAuth: false
+
+  # USB paths
+  - id: e_fs1_usb1
+    sourceId: fs_share_01
+    targetId: export_usb_01
+    method: copy
+    requiresAuth: false
+
+  - id: e_fs2_usb1
+    sourceId: fs_share_02
+    targetId: export_usb_01
+    method: copy
+    requiresAuth: false
+
+  - id: e_fs2_usb2
+    sourceId: fs_share_02
+    targetId: export_usb_02
+    method: copy
+    requiresAuth: false
+
+  # Regional and insurance paths
+  - id: e_api1_regional1
+    sourceId: api_emr_01
+    targetId: regional_platform_01
+    method: api_call
+    requiresAuth: false
+
+  - id: e_api1_regional2
+    sourceId: api_emr_01
+    targetId: regional_his_01
+    method: api_call
+    requiresAuth: false
+
+  - id: e_api5_insurance1
+    sourceId: api_billing_01
+    targetId: insurance_api_01
+    method: api_call
+    requiresAuth: false
+
+  # More database connections
+  - id: e_db_outpatient_proc
+    sourceId: db_outpatient_01
+    targetId: proc_emr_01
+    method: query
+    requiresAuth: true
+
+  - id: e_db_inpatient_proc
+    sourceId: db_inpatient_01
+    targetId: proc_emr_02
+    method: query
+    requiresAuth: true
+
+  - id: e_db_emergency_proc
+    sourceId: db_emergency_01
+    targetId: proc_emr_02
+    method: query
+    requiresAuth: true
+
+  - id: e_db_surgery_proc
+    sourceId: db_surgery_01
+    targetId: proc_emr_01
+    method: query
+    requiresAuth: true
+
+  - id: e_db_icu_proc
+    sourceId: db_icu_01
+    targetId: proc_emr_02
+    method: query
+    requiresAuth: true
+
+  - id: e_db_lab_proc
+    sourceId: db_laboratory_01
+    targetId: proc_lis_01
+    method: query
+    requiresAuth: true
+
+  - id: e_db_blood_proc
+    sourceId: db_bloodbank_01
+    targetId: proc_lis_01
+    method: query
+    requiresAuth: true
+
+  - id: e_db_anes_proc
+    sourceId: db_operating_01
+    targetId: proc_emr_01
+    method: query
+    requiresAuth: true
+
+  # Analytics paths
+  - id: e_analy1_analy2
+    sourceId: analytics_01
+    targetId: analytics_02
+    method: forward
+    requiresAuth: true
+
+  - id: e_analy2_cdss1
+    sourceId: analytics_02
+    targetId: cdss_01
+    method: push
+    requiresAuth: true
+
+  - id: e_cdss1_export8
+    sourceId: cdss_01
+    targetId: export_web_01
+    method: publish
+    requiresAuth: false
+
+  - id: e_cdss1_export9
+    sourceId: cdss_01
+    targetId: export_mobile_01
+    method: publish
+    requiresAuth: false
+
+  # Audit paths
+  - id: e_proc1_audit1
+    sourceId: proc_emr_01
+    targetId: audit_log_01
+    method: log
+    requiresAuth: true
+
+  - id: e_audit1_compliance1
+    sourceId: audit_log_01
+    targetId: compliance_01
+    method: forward
+    requiresAuth: true
+
+  # Additional cross-connections for complexity
+  - id: e_proc_emr1_proc_billing
+    sourceId: proc_emr_01
+    targetId: proc_billing_01
+    method: cross_query
+    requiresAuth: true
+
+  - id: e_proc_billing_api5
+    sourceId: proc_billing_01
+    targetId: api_billing_01
+    method: push
+    requiresAuth: true
+
+  - id: e_fs_share2_emr_proc2
+    sourceId: fs_share_02
+    targetId: proc_emr_02
+    method: copy
+    requiresAuth: true
+
+  - id: e_proc_emr2_fs_share2
+    sourceId: proc_emr_02
+    targetId: fs_share_02
+    method: write
+    requiresAuth: true
+
+  - id: e_proc_lis1_cache2
+    sourceId: proc_lis_01
+    targetId: cache_redis_02
+    method: write
+    requiresAuth: true
+
+  - id: e_cache2_proc_lis1
+    sourceId: cache_redis_02
+    targetId: proc_lis_01
+    method: read
+    requiresAuth: true
+
+  - id: e_proc_billing_cache1
+    sourceId: proc_billing_01
+    targetId: cache_redis_01
+    method: write
+    requiresAuth: true
+
+  - id: e_middleware_queue1_backup
+    sourceId: middleware_queue_01
+    targetId: backup_tape_01
+    method: archive
+    requiresAuth: true
+
+  - id: e_backup_tape_backup_disk
+    sourceId: backup_tape_01
+    targetId: backup_disk_01
+    method: copy
+    requiresAuth: true
+
+  - id: e_fs_share3_api_pharmacy
+    sourceId: fs_share_03
+    targetId: api_pharmacy_01
+    method: copy
+    requiresAuth: true
+
+  - id: e_api_pharmacy_export_thirdparty
+    sourceId: api_pharmacy_01
+    targetId: export_thirdparty_01
+    method: api_call
+    requiresAuth: false
+
+  - id: e_api_registry_export_thirdparty
+    sourceId: api_registry_01
+    targetId: export_thirdparty_01
+    method: api_call
+    requiresAuth: false
+
+  - id: e_db_registry_api_registry
+    sourceId: db_registry_01
+    targetId: api_registry_01
+    method: query
+    requiresAuth: true
+
+  - id: e_fs_share1_middleware_esb
+    sourceId: fs_share_01
+    targetId: middleware_esb_01
+    method: upload
+    requiresAuth: true
+
+  - id: e_middleware_esb_api_billing
+    sourceId: middleware_esb_01
+    targetId: api_billing_01
+    method: route
+    requiresAuth: true
+
+  - id: e_analy1_export_s3
+    sourceId: analytics_01
+    targetId: export_s3_01
+    method: upload
+    requiresAuth: false
+
+  - id: e_bi1_export_s3
+    sourceId: bi_reporting_01
+    targetId: export_s3_01
+    method: upload
+    requiresAuth: false
+
+  - id: e_cache_mem_analytics1
+    sourceId: cache_mem_01
+    targetId: analytics_01
+    method: read
+    requiresAuth: true
+
+  - id: e_analytics1_cache_mem
+    sourceId: analytics_01
+    targetId: cache_mem_01
+    method: write
+    requiresAuth: true
+
+  - id: e_proc_pacs_cache_mem
+    sourceId: proc_pacs_01
+    targetId: cache_mem_01
+    method: write
+    requiresAuth: true
+
+analyzer:
+  maxDepth: 10
+  riskThreshold: 0.5
+  sourceNodeTypes:
+    - database
+  externalNodeTypes:
+    - export_point
+    - mail_server

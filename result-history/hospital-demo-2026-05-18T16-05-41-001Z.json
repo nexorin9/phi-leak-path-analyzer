@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-05-18T16:05:41.001Z",
+  "configPath": "config/hospital-demo.yaml",
+  "nodeCount": 6,
+  "edgeCount": 5,
+  "pathCount": 2,
+  "highRiskPaths": 0,
+  "criticalRiskPaths": 2,
+  "pathsWithoutDeidentification": 2,
+  "topRisks": [
+    {
+      "pathId": "path-1",
+      "riskScore": 1,
+      "riskLevel": "critical",
+      "pathNodeIds": [
+        "db1",
+        "filesrv1",
+        "usb1"
+      ]
+    },
+    {
+      "pathId": "path-2",
+      "riskScore": 1,
+      "riskLevel": "critical",
+      "pathNodeIds": [
+        "db1",
+        "filesrv1",
+        "api1",
+        "export1"
+      ]
+    }
+  ]
+}

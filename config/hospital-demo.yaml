@@ -1,0 +1,79 @@
+nodes:
+  - id: db1
+    name: 医院HIS数据库
+    type: database
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: []
+
+  - id: filesrv1
+    name: 文件共享服务器
+    type: file_share
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: []
+
+  - id: api1
+    name: 检验系统API
+    type: api_endpoint
+    containsPHI: true
+    isExternal: false
+    deidentificationRules: []
+    accessControl: []
+
+  - id: mail1
+    name: 邮件服务器
+    type: mail_server
+    containsPHI: false
+    isExternal: false
+    deidentificationRules: []
+    accessControl: []
+
+  - id: export1
+    name: 报表导出点
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+  - id: usb1
+    name: USB拷贝
+    type: export_point
+    containsPHI: true
+    isExternal: true
+    deidentificationRules: []
+    accessControl: []
+
+edges:
+  - id: e1
+    sourceId: db1
+    targetId: filesrv1
+    method: query
+    requiresAuth: true
+
+  - id: e2
+    sourceId: filesrv1
+    targetId: api1
+    method: file_copy
+    requiresAuth: true
+
+  - id: e3
+    sourceId: api1
+    targetId: export1
+    method: api_call
+    requiresAuth: false
+
+  - id: e4
+    sourceId: filesrv1
+    targetId: usb1
+    method: manual
+    requiresAuth: false
+
+  - id: e5
+    sourceId: db1
+    targetId: mail1
+    method: query
+    requiresAuth: true

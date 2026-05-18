@@ -1,0 +1,295 @@
+# PHI Leak Path Analyzer - Edge Configuration
+# 定义医院信息系统中PHI在节点之间的传播路径
+
+edges:
+  # ==================== HIS数据库传播路径 ====================
+  - id: his_db_to_his_app
+    sourceId: his_db
+    targetId: his_app
+    method: query
+    description: HIS应用从数据库查询患者数据
+    isMonitored: true
+    requiresAuth: true
+
+  - id: his_app_to_doctor_ws
+    sourceId: his_app
+    targetId: doctor_workstation
+    method: query
+    description: 医生工作站访问HIS应用
+    isMonitored: true
+    requiresAuth: true
+
+  - id: his_app_to_nurse_ws
+    sourceId: his_app
+    targetId: nurse_workstation
+    method: query
+    description: 护士工作站访问HIS应用
+    isMonitored: true
+    requiresAuth: true
+
+  - id: his_db_to_backup
+    sourceId: his_db
+    targetId: backup_server
+    method: file_copy
+    description: 数据库备份到备份服务器
+    isMonitored: true
+    requiresAuth: true
+
+  - id: his_api_to_insurance
+    sourceId: his_api
+    targetId: insurance_platform
+    method: api_call
+    description: HIS向医保平台提交结算数据
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 电子病历传播路径 ====================
+  - id: emr_db_to_emr_app
+    sourceId: emr_db
+    targetId: emr_app
+    method: query
+    description: 电子病历应用查询病历数据
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_app_to_doctor_ws
+    sourceId: emr_app
+    targetId: doctor_workstation
+    method: query
+    description: 医生工作站访问电子病历
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_app_to_shared
+    sourceId: emr_app
+    targetId: shared_drive
+    method: file_copy
+    description: 病历文档复制到共享文件夹
+    isMonitored: false
+    requiresAuth: true
+
+  - id: emr_db_to_cdr
+    sourceId: emr_db
+    targetId: cdr_export
+    method: api_call
+    description: 病历数据同步到临床数据中心
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== LIS传播路径 ====================
+  - id: lis_db_to_lis_app
+    sourceId: lis_db
+    targetId: lis_app
+    method: query
+    description: 检验系统查询检验结果
+    isMonitored: true
+    requiresAuth: true
+
+  - id: lis_app_to_doctor_ws
+    sourceId: lis_app
+    targetId: doctor_workstation
+    method: query
+    description: 医生查看检验报告
+    isMonitored: true
+    requiresAuth: true
+
+  - id: lis_app_to_third_party_lab
+    sourceId: lis_app
+    targetId: third_party_lab_api
+    method: api_call
+    description: 外送检验样本对接
+    isMonitored: false
+    requiresAuth: true
+
+  # ==================== PACS传播路径 ====================
+  - id: pacs_db_to_pacs_viewer
+    sourceId: pacs_db
+    targetId: pacs_viewer
+    method: query
+    description: 影像浏览器查看医学影像
+    isMonitored: true
+    requiresAuth: true
+
+  - id: pacs_viewer_to_doctor_ws
+    sourceId: pacs_viewer
+    targetId: doctor_workstation
+    method: query
+    description: 医生在工作站查看影像
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 患者门户传播路径 ====================
+  - id: his_api_to_patient_portal
+    sourceId: his_api
+    targetId: patient_portal_api
+    method: api_call
+    description: 患者门户获取诊疗信息
+    isMonitored: true
+    requiresAuth: true
+
+  - id: patient_portal_to_kiosk
+    sourceId: patient_portal_api
+    targetId: patient_kiosk
+    method: query
+    description: 患者在自助终端查询
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 区域平台传播路径 ====================
+  - id: his_db_to_regional
+    sourceId: his_db
+    targetId: regional_platform_api
+    method: api_call
+    description: 向区域健康平台上报数据
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_db_to_regional
+    sourceId: emr_db
+    targetId: regional_platform_api
+    method: api_call
+    description: 病历数据共享到区域平台
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 邮件传播路径 ====================
+  - id: mail_server_to_mail_gateway
+    sourceId: mail_server
+    targetId: mail_gateway
+    method: email
+    description: 内部邮件发送到外部
+    isMonitored: true
+    requiresAuth: true
+
+  - id: doctor_ws_to_mail
+    sourceId: doctor_workstation
+    targetId: mail_server
+    method: email
+    description: 医生发送邮件（可能包含附件）
+    isMonitored: false
+    requiresAuth: true
+
+  - id: shared_to_mail
+    sourceId: shared_drive
+    targetId: mail_server
+    method: email
+    description: 共享文件作为邮件附件发送
+    isMonitored: false
+    requiresAuth: true
+
+  # ==================== 打印传播路径 ====================
+  - id: print_server_to_usb
+    sourceId: print_server
+    targetId: usb_export
+    method: export
+    description: 打印报告导出到USB
+    isMonitored: false
+    requiresAuth: false
+
+  - id: his_app_to_print
+    sourceId: his_app
+    targetId: print_server
+    method: export
+    description: HIS报告打印
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_app_to_print
+    sourceId: emr_app
+    targetId: print_server
+    method: export
+    description: 病历打印
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 监管上报传播路径 ====================
+  - id: his_db_to_health_commission
+    sourceId: his_db
+    targetId: health_commission
+    method: export
+    description: 向卫健委上报医疗服务数据
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_db_to_health_commission
+    sourceId: emr_db
+    targetId: health_commission
+    method: export
+    description: 向卫健委上报病历数据
+    isMonitored: true
+    requiresAuth: true
+
+  # ==================== 科研数据传播路径 ====================
+  - id: emr_db_to_research
+    sourceId: emr_db
+    targetId: external_research
+    method: export
+    description: 科研数据导出（需脱敏）
+    isMonitored: false
+    requiresAuth: true
+
+  - id: lis_db_to_research
+    sourceId: lis_db
+    targetId: external_research
+    method: export
+    description: 检验数据导出科研
+    isMonitored: false
+    requiresAuth: true
+
+  - id: pacs_db_to_research
+    sourceId: pacs_db
+    targetId: external_research
+    method: export
+    description: 影像数据导出科研
+    isMonitored: false
+    requiresAuth: true
+
+  # ==================== USB导出高风险路径 ====================
+  - id: doctor_ws_to_usb
+    sourceId: doctor_workstation
+    targetId: usb_export
+    method: export
+    description: 医生工作站直连USB导出
+    isMonitored: false
+    requiresAuth: false
+
+  - id: nurse_ws_to_usb
+    sourceId: nurse_workstation
+    targetId: usb_export
+    method: export
+    description: 护士工作站直连USB导出
+    isMonitored: false
+    requiresAuth: false
+
+  - id: shared_to_usb
+    sourceId: shared_drive
+    targetId: usb_export
+    method: export
+    description: 共享文件夹直接导出USB
+    isMonitored: false
+    requiresAuth: false
+
+  - id: backup_to_usb
+    sourceId: backup_server
+    targetId: usb_export
+    method: export
+    description: 备份服务器直接导出USB
+    isMonitored: false
+    requiresAuth: false
+
+  # ==================== 报表导出路径 ====================
+  - id: his_db_to_report
+    sourceId: his_db
+    targetId: report_export
+    method: export
+    description: HIS数据导出报表
+    isMonitored: true
+    requiresAuth: true
+
+  - id: emr_db_to_report
+    sourceId: emr_db
+    targetId: report_export
+    method: export
+    description: 病历数据导出报表
+    isMonitored: true
+    requiresAuth: true

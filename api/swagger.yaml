@@ -1,0 +1,592 @@
+openapi: 3.0.3
+info:
+  title: PHI Leak Path Analyzer API
+  description: |
+    HTTP API for querying PHI (Protected Health Information) propagation path analysis results.
+
+    This API allows you to:
+    - Load and analyze PHI propagation topologies
+    - Query paths from internal databases to external endpoints
+    - Assess risk levels and identify high-risk nodes
+    - Get detailed node and path information
+
+  version: 1.0.0
+  contact:
+    name: PHI Leak Path Analyzer
+    url: https://github.com/example/phi-leak-path-analyzer
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Check if the API server is running and if analysis data is loaded
+      tags:
+        - System
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+                  loaded:
+                    type: boolean
+                    description: Whether analysis data has been loaded
+
+  /load:
+    post:
+      summary: Load analysis from config file
+      description: |
+        Load a topology configuration file and perform path analysis.
+        This must be called before other endpoints return valid data.
+      tags:
+        - Analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - configPath
+              properties:
+                configPath:
+                  type: string
+                  description: Path to the topology YAML configuration file
+                  example: config/hospital-demo.yaml
+                maxDepth:
+                  type: integer
+                  description: Maximum path depth (default from config or 10)
+                  minimum: 1
+                  maximum: 50
+                riskThreshold:
+                  type: number
+                  format: float
+                  description: Risk threshold 0-1 (default from config or 0.5)
+                  minimum: 0
+                  maximum: 1
+      responses:
+        '200':
+          description: Analysis loaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  stats:
+                    type: object
+                    properties:
+                      nodeCount:
+                        type: integer
+                      edgeCount:
+                        type: integer
+                      pathCount:
+                        type: integer
+                      lastUpdated:
+                        type: string
+                        format: date-time
+        '400':
+          description: Missing required parameter
+        '500':
+          description: Failed to load analysis
+
+  /summary:
+    get:
+      summary: Get analysis summary statistics
+      description: Returns overall statistics about the loaded analysis including node counts, path counts, and risk distribution
+      tags:
+        - Analysis
+      responses:
+        '200':
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodeCount:
+                    type: integer
+                  edgeCount:
+                    type: integer
+                  pathCount:
+                    type: integer
+                  riskDistribution:
+                    type: object
+                    properties:
+                      critical:
+                        type: integer
+                      high:
+                        type: integer
+                      medium:
+                        type: integer
+                      low:
+                        type: integer
+                  pathsWithoutDeidentification:
+                    type: integer
+                  nodesByType:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                  lastUpdated:
+                    type: string
+                    format: date-time
+        '400':
+          description: No analysis loaded
+      security: []
+
+  /paths:
+    get:
+      summary: Get all paths
+      description: Returns paths filtered by various criteria
+      tags:
+        - Paths
+      parameters:
+        - name: riskLevel
+          in: query
+          description: Filter by risk level (comma-separated for multiple)
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+        - name: minScore
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: maxScore
+          in: query
+          schema:
+            type: number
+            format: float
+        - name: minLength
+          in: query
+          schema:
+            type: integer
+        - name: maxLength
+          in: query
+          schema:
+            type: integer
+        - name: hasUnmasked
+          in: query
+          description: Filter paths with unmasked PHI
+          schema:
+            type: boolean
+        - name: nodeType
+          in: query
+          description: Filter paths containing nodes of specified type
+          schema:
+            type: string
+            enum: [database, file_share, api_endpoint, mail_server, export_point, application, user, external]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: List of paths
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  returned:
+                    type: integer
+                  paths:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        length:
+                          type: integer
+                        riskScore:
+                          type: number
+                        riskLevel:
+                          type: string
+                          enum: [low, medium, high, critical]
+                        hasUnmaskedPHI:
+                          type: boolean
+                        nodeIds:
+                          type: array
+                          items:
+                            type: string
+                        unmaskedSteps:
+                          type: array
+                          items:
+                            type: string
+        '400':
+          description: No analysis loaded
+      security: []
+
+  /paths/{id}:
+    get:
+      summary: Get path details
+      description: Returns detailed information about a specific path including all nodes in the propagation chain
+      tags:
+        - Paths
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Path ID
+          schema:
+            type: string
+            example: path-1
+      responses:
+        '200':
+          description: Path details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  length:
+                    type: integer
+                  riskScore:
+                    type: number
+                  riskLevel:
+                    type: string
+                    enum: [low, medium, high, critical]
+                  hasUnmaskedPHI:
+                    type: boolean
+                  unmaskedSteps:
+                    type: array
+                    items:
+                      type: string
+                  nodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sequence:
+                          type: integer
+                        node:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            type:
+                              type: string
+                            containsPHI:
+                              type: boolean
+                            isExternal:
+                              type: boolean
+                            deidentificationRules:
+                              type: array
+                              items:
+                                type: string
+                            accessControl:
+                              type: array
+                              items:
+                                type: string
+                            metadata:
+                              type: object
+                        incomingEdge:
+                          type: object
+                          nullable: true
+                          properties:
+                            id:
+                              type: string
+                            method:
+                              type: string
+                            isMonitored:
+                              type: boolean
+                            requiresAuth:
+                              type: boolean
+        '404':
+          description: Path not found
+        '400':
+          description: No analysis loaded
+      security: []
+
+  /nodes:
+    get:
+      summary: Get all nodes
+      description: Returns nodes filtered by various criteria
+      tags:
+        - Nodes
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [database, file_share, api_endpoint, mail_server, export_point, application, user, external]
+        - name: containsPHI
+          in: query
+          schema:
+            type: boolean
+        - name: isExternal
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of nodes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  returned:
+                    type: integer
+                  nodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        type:
+                          type: string
+                        description:
+                          type: string
+                        containsPHI:
+                          type: boolean
+                        isExternal:
+                          type: boolean
+                        deidentificationRules:
+                          type: array
+                          items:
+                            type: string
+                        accessControl:
+                          type: array
+                          items:
+                            type: string
+                        metadata:
+                          type: object
+        '400':
+          description: No analysis loaded
+      security: []
+
+  /nodes/{id}:
+    get:
+      summary: Get node details
+      description: Returns detailed information about a specific node including related paths
+      tags:
+        - Nodes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Node ID
+          schema:
+            type: string
+            example: db-patient-records
+      responses:
+        '200':
+          description: Node details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  type:
+                    type: string
+                  description:
+                    type: string
+                  containsPHI:
+                    type: boolean
+                  isExternal:
+                    type: boolean
+                  deidentificationRules:
+                    type: array
+                    items:
+                      type: string
+                  accessControl:
+                    type: array
+                    items:
+                      type: string
+                  metadata:
+                    type: object
+                  relatedPaths:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        riskScore:
+                          type: number
+                        riskLevel:
+                          type: string
+        '404':
+          description: Node not found
+        '400':
+          description: No analysis loaded
+      security: []
+
+  /risk:
+    get:
+      summary: Get risk assessment
+      description: Returns overall risk assessment including risk distribution, threshold info, and top risky nodes
+      tags:
+        - Risk
+      responses:
+        '200':
+          description: Risk assessment
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  threshold:
+                    type: number
+                  totalPaths:
+                    type: integer
+                  highRiskPaths:
+                    type: integer
+                  riskDistribution:
+                    type: object
+                    properties:
+                      critical:
+                        type: integer
+                      high:
+                        type: integer
+                      medium:
+                        type: integer
+                      low:
+                        type: integer
+                  pathsWithoutDeidentification:
+                    type: integer
+                  topRiskyNodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        count:
+                          type: integer
+                          description: Number of high-risk paths containing this node
+        '400':
+          description: No analysis loaded
+      security: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    DataNode:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [database, file_share, api_endpoint, mail_server, export_point, application, user, external]
+        containsPHI:
+          type: boolean
+        isExternal:
+          type: boolean
+        deidentificationRules:
+          type: array
+          items:
+            type: string
+        accessControl:
+          type: array
+          items:
+            type: string
+    PropagationPath:
+      type: object
+      properties:
+        id:
+          type: string
+        length:
+          type: integer
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        hasUnmaskedPHI:
+          type: boolean
+        nodeIds:
+          type: array
+          items:
+            type: string
+        unmaskedSteps:
+          type: array
+          items:
+            type: string
+    RiskAssessment:
+      type: object
+      properties:
+        threshold:
+          type: number
+        totalPaths:
+          type: integer
+        highRiskPaths:
+          type: integer
+        riskDistribution:
+          type: object
+          properties:
+            critical:
+              type: integer
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+        pathsWithoutDeidentification:
+          type: integer
+        topRiskyNodes:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              count:
+                type: integer
+  tags:
+    - name: System
+      description: System health and status
+    - name: Analysis
+      description: Analysis loading and management
+    - name: Paths
+      description: Path query endpoints
+    - name: Nodes
+      description: Node query endpoints
+    - name: Risk
+      description: Risk assessment endpoints

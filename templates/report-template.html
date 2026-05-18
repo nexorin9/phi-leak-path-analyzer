@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <title>PHI 泄露路径拓扑分析报告</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    header { background: linear-gradient(135deg, #1a5276, #2874a6); color: white; padding: 30px; border-radius: 12px; margin-bottom: 24px; }
+    header h1 { font-size: 28px; margin-bottom: 8px; }
+    header p { opacity: 0.9; font-size: 14px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .stat-card h3 { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-card .value { font-size: 32px; font-weight: 700; color: #1a5276; }
+    .stat-card .value.danger { color: #e74c3c; }
+    .stat-card .value.warning { color: #f39c12; }
+    .stat-card .value.safe { color: #27ae60; }
+    .section { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; overflow: hidden; }
+    .section-header { padding: 16px 20px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 600; background: #fafbfc; }
+    .section-content { padding: 20px; }
+    .path-list { list-style: none; }
+    .path-item { border: 2px solid #eee; border-radius: 8px; margin-bottom: 16px; overflow: hidden; transition: all 0.2s; }
+    .path-item:hover { border-color: #3498db; box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15); }
+    .path-item.critical { border-color: #e74c3c; }
+    .path-item.critical .path-header { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+    .path-item.high { border-color: #f39c12; }
+    .path-item.high .path-header { background: linear-gradient(135deg, #f39c12, #d68910); }
+    .path-item.medium .path-header { background: linear-gradient(135deg, #3498db, #2980b9); }
+    .path-item.low .path-header { background: linear-gradient(135deg, #27ae60, #229954); }
+    .path-header { padding: 12px 16px; color: white; display: flex; justify-content: space-between; align-items: center; }
+    .path-header .risk-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; background: rgba(255,255,255,0.2); }
+    .path-header .score { font-size: 14px; opacity: 0.9; }
+    .path-body { padding: 16px; }
+    .node-chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .node-chip { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #f8f9fa; border-radius: 6px; font-size: 13px; border: 1px solid #e9ecef; }
+    .node-chip .icon { font-size: 16px; }
+    .node-chip.database { border-color: #3498db; background: #ebf5fb; }
+    .node-chip.file_share { border-color: #9b59b6; background: #f5eef8; }
+    .node-chip.api_endpoint { border-color: #e67e22; background: #fef5e7; }
+    .node-chip.mail_server { border-color: #1abc9c; background: #e8f8f5; }
+    .node-chip.export_point { border-color: #e74c3c; background: #fdedec; }
+    .node-chip.application { border-color: #2ecc71; background: #eafaf1; }
+    .node-chip.user { border-color: #95a5a6; background: #f2f4f4; }
+    .node-chip.external { border-color: #34495e; background: #ebedef; }
+    .node-chip.unmasked { background: #fdedec; border-color: #e74c3c; }
+    .arrow { color: #adb5bd; font-size: 18px; }
+    .node-details { margin-top: 12px; padding: 12px; background: #f8f9fa; border-radius: 6px; font-size: 13px; }
+    .node-details dt { font-weight: 600; color: #666; float: left; width: 100px; }
+    .node-details dd { margin-left: 100px; color: #333; }
+    .risk-legend { display: flex; gap: 24px; padding: 16px; background: #f8f9fa; border-radius: 8px; margin-bottom: 20px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+    .legend-color.critical { background: #e74c3c; }
+    .legend-color.high { background: #f39c12; }
+    .legend-color.medium { background: #3498db; }
+    .legend-color.low { background: #27ae60; }
+    .footer { text-align: center; padding: 20px; color: #999; font-size: 12px; }
+    @media print { body { background: white; } .section { box-shadow: none; border: 1px solid #ddd; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PHI 泄露路径拓扑分析报告</h1>
+      <p>生成时间: <!--TIMESTAMP--></p>
+    </header>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <h3>总路径数</h3>
+        <div class="value"><!--TOTAL_PATHS--></div>
+      </div>
+      <div class="stat-card">
+        <h3>严重风险</h3>
+        <div class="value danger"><!--CRITICAL_PATHS--></div>
+      </div>
+      <div class="stat-card">
+        <h3>高风险</h3>
+        <div class="value warning"><!--HIGH_PATHS--></div>
+      </div>
+      <div class="stat-card">
+        <h3>无脱敏路径</h3>
+        <div class="value danger"><!--UNMASKED_PATHS--></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">风险等级图例</div>
+      <div class="section-content">
+        <div class="risk-legend">
+          <div class="legend-item"><div class="legend-color critical"></div> 严重风险 (≥0.8)</div>
+          <div class="legend-item"><div class="legend-color high"></div> 高风险 (≥0.6)</div>
+          <div class="legend-item"><div class="legend-color medium"></div> 中风险 (≥0.4)</div>
+          <div class="legend-item"><div class="legend-color low"></div> 低风险 (&lt;0.4)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">高风险路径详情</div>
+      <div class="section-content">
+        <ul class="path-list">
+          <!--PATHS_PLACEHOLDER-->
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      PHI Leak Path Analyzer | 分析配置: 最大深度=<!--MAX_DEPTH-->, 风险阈值=<!--RISK_THRESHOLD-->
+    </div>
+  </div>
+</body>
+</html>

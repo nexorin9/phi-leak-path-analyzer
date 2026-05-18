@@ -1,0 +1,301 @@
+# PHI Leak Path Analyzer - Node Configuration
+# 定义医院信息系统中可能存储或传播PHI的节点
+
+nodes:
+  # ==================== 内部数据库节点 ====================
+  - id: his_db
+    name: HIS数据库
+    type: database
+    description: 医院信息系统核心数据库，存储患者基本信息、诊断、处方等
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 患者姓名脱敏
+      - 身份证号部分遮蔽
+    accessControl:
+      - 医生
+      - 护士
+      - 收费员
+      - 信息科管理员
+
+  - id: emr_db
+    name: 电子病历数据库
+    type: database
+    description: 存储完整电子病历内容，包括主诉、现病史、体检结果等
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 患者姓名脱敏
+      - 联系方式遮蔽
+    accessControl:
+      - 主治医生
+      - 病案室
+      - 质控科
+
+  - id: lis_db
+    name: 检验数据库
+    type: database
+    description: 存储检验申请单和检验结果
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 患者姓名脱敏
+    accessControl:
+      - 检验技师
+      - 申请医生
+
+  - id: pacs_db
+    name: 影像数据库
+    type: database
+    description: 存储医学影像（DICOM）和诊断报告
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 患者姓名脱敏
+    accessControl:
+      - 放射科医生
+      - 申请医生
+
+  - id: ris_db
+    name: 放射信息数据库
+    type: database
+    description: 存储放射检查预约和报告
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 患者姓名脱敏
+    accessControl:
+      - 放射科
+      - 临床医生
+
+  # ==================== 应用程序节点 ====================
+  - id: his_app
+    name: HIS应用服务器
+    type: application
+    description: HIS系统应用服务器，处理日常业务
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 门诊医生
+      - 住院医生
+      - 护士站
+
+  - id: emr_app
+    name: 电子病历应用
+    type: application
+    description: 病历书写和查阅应用
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 主治医生
+      - 住院医生
+
+  - id: lis_app
+    name: 检验系统应用
+    type: application
+    description: 检验申请和报告查看应用
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 医生
+      - 护士
+      - 检验技师
+
+  - id: pacs_viewer
+    name: 影像浏览器
+    type: application
+    description: 医学影像查看工具
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 放射科医生
+      - 临床医生
+
+  # ==================== 文件共享节点 ====================
+  - id: shared_drive
+    name: 共享文档服务器
+    type: file_share
+    description: 医院内部文件共享服务器
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 文件名脱敏检查
+    accessControl:
+      - 全院职工
+
+  - id: backup_server
+    name: 数据备份服务器
+    type: file_share
+    description: 用于数据备份的存储服务器
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 信息科
+
+  - id: depart_share_01
+    name: 科室共享文件夹-内科
+    type: file_share
+    description: 内科日常文档共享
+    containsPHI: false
+    isExternal: false
+    accessControl:
+      - 内科医护
+
+  # ==================== API端点节点 ====================
+  - id: his_api
+    name: HIS REST API
+    type: api_endpoint
+    description: HIS系统对外API接口
+    containsPHI: true
+    isExternal: false
+    deidentificationRules:
+      - 响应数据脱敏
+    accessControl:
+      - 已授权系统
+
+  - id: patient_portal_api
+    name: 患者门户API
+    type: api_endpoint
+    description: 患者自助查询系统API
+    containsPHI: true
+    isExternal: true
+    deidentificationRules:
+      - 身份证号遮蔽
+      - 手机号遮蔽
+    accessControl:
+      - 患者本人
+
+  - id: regional_platform_api
+    name: 区域健康平台API
+    type: api_endpoint
+    description: 医联体/医共体数据交换接口
+    containsPHI: true
+    isExternal: true
+    deidentificationRules:
+      - 数据脱敏传输协议
+    accessControl:
+      - 区域内医疗机构
+
+  - id: third_party_lab_api
+    name: 第三方检验机构API
+    type: api_endpoint
+    description: 外送检验样本对接
+    containsPHI: true
+    isExternal: true
+    accessControl:
+      - 合作实验室
+
+  # ==================== 邮件服务器节点 ====================
+  - id: mail_server
+    name: 医院邮件服务器
+    type: mail_server
+    description: 医院内部邮件系统
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 全院职工
+
+  - id: mail_gateway
+    name: 邮件网关
+    type: mail_server
+    description: 医院邮件出口网关
+    containsPHI: true
+    isExternal: true
+    accessControl:
+      - 信息科
+
+  # ==================== 外部导出点节点 ====================
+  - id: usb_export
+    name: USB导出点
+    type: export_point
+    description: 可移动介质数据导出接口
+    containsPHI: true
+    isExternal: true
+    accessControl: []
+
+  - id: print_server
+    name: 打印服务器
+    type: export_point
+    description: 报告打印服务
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 医生
+      - 护士
+
+  - id: report_export
+    name: 报表导出
+    type: export_point
+    description: 运营报表导出功能
+    containsPHI: false
+    isExternal: false
+    accessControl:
+      - 科室主任
+      - 院领导
+
+  - id: cdr_export
+    name: 临床数据中心导出
+    type: export_point
+    description: CDR数据导出接口
+    containsPHI: true
+    isExternal: true
+    accessControl: []
+
+  # ==================== 用户终端节点 ====================
+  - id: doctor_workstation
+    name: 医生工作站
+    type: user
+    description: 门诊/住院医生工作电脑
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 医生
+
+  - id: nurse_workstation
+    name: 护士工作站
+    type: user
+    description: 护士站工作电脑
+    containsPHI: true
+    isExternal: false
+    accessControl:
+      - 护士
+
+  - id: patient_kiosk
+    name: 患者自助终端
+    type: user
+    description: 患者自助挂号/查询机
+    containsPHI: true
+    isExternal: true
+    accessControl:
+      - 患者本人
+
+  # ==================== 外部系统节点 ====================
+  - id: insurance_platform
+    name: 医保平台
+    type: external
+    description: 医疗保险结算平台
+    containsPHI: true
+    isExternal: true
+    deidentificationRules:
+      - 医保结算数据脱敏规范
+    accessControl:
+      - 医保办
+
+  - id: health_commission
+    name: 卫健委上报系统
+    type: external
+    description: 医疗服务监管数据上报
+    containsPHI: true
+    isExternal: true
+    deidentificationRules:
+      - 数据上报脱敏规范
+    accessControl:
+      - 信息科
+
+  - id: external_research
+    name: 外部科研平台
+    type: external
+    description: 临床科研数据对接
+    containsPHI: true
+    isExternal: true
+    accessControl: []
